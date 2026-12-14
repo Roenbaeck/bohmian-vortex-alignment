@@ -1,0 +1,70 @@
+% Two vortices at x = +/-1. Distances are in oscillator units.
+\begin{tikzpicture}[font=\footnotesize,>=stealth]
+\definecolor{flow}{HTML}{075D83}
+\definecolor{linefield}{HTML}{BD4906}
+\definecolor{deep}{HTML}{123D63}
+\foreach \offset/\panel/\heading in {0/a/Directions,6.35/b/Angular error}{
+  \begin{scope}[shift={(\offset,0)},x=1.04cm,y=1.04cm]
+    \node[anchor=west] at (-2.32,2.60) {\textbf{(\panel)}\enspace\heading};
+    \fill[deep!4] (-2.28,-2.28) rectangle (2.28,2.28);
+  \end{scope}
+}
+\begin{scope}[x=1.04cm,y=1.04cm]
+  \foreach \u in {-4,...,4}{
+    \foreach \v in {-4,...,4}{
+      \pgfmathtruncatemacro{\rr}{\u*\u+\v*\v}
+      \ifnum\rr=0\else\ifnum\rr=4\else
+        \pgfmathsetmacro{\xx}{\u/2}
+        \pgfmathsetmacro{\yy}{\v/2}
+        \pgfmathsetmacro{\angQ}{90+atan2(2*\u*\v,\u*\u-\v*\v-4)
+                                  -0.5*atan2(2*\u*\v,\u*\u-\v*\v+4)}
+        \pgfmathsetmacro{\angJ}{atan2(\u*(\rr-4),-\v*(\rr+4))}
+        \begin{scope}[shift={(\xx,\yy)}]
+          \draw[linefield,line width=1.05pt,rotate=\angQ] (-.207,0)--(.207,0);
+          \draw[flow,line width=.68pt,->,rotate=\angJ] (-.14,0)--(.16,0);
+        \end{scope}
+      \fi\fi
+    }
+  }
+  \draw[flow,->,thick] (-2.12,-2.97)--(-1.60,-2.97) node[right,black] {current};
+  \draw[linefield,line width=1.05pt] (.10,-2.97)--(.62,-2.97)
+    node[right,black] {horizontal};
+\end{scope}
+\begin{scope}[shift={(6.35,0)},x=1.04cm,y=1.04cm]
+  % In the first quadrant a contour d satisfies r^2 = sin(2t-2d)/sin(2d).
+  \foreach \d/\shade in {15/17,30/33,45/52,60/72,75/92}{
+    \foreach \sx in {-1,1}{
+      \foreach \sy in {-1,1}{
+        \begin{scope}[xscale=\sx,yscale=\sy]
+          \fill[deep!\shade] (0,0) -- plot[domain=\d:90,samples=60,variable=\t]
+             ({\t}:{sqrt(max(0,sin(2*\t-2*\d)/sin(2*\d)))}) -- cycle;
+        \end{scope}
+      }
+    }
+  }
+  \draw[linefield,line width=1pt] (0,-1)--(0,1);
+  \foreach \k/\shade in {0/4,1/17,2/33,3/52,4/72,5/92}{
+    \fill[deep!\shade] ({.74*\k-2.22},-3.00) rectangle ++(.74,.16);
+  }
+  \foreach \k in {0,...,6}{
+    \pgfmathtruncatemacro{\degree}{15*\k}
+    \node[below,inner sep=1pt] at ({.74*\k-2.22},-3.04) {$\degree^\circ$};
+  }
+\end{scope}
+\foreach \offset in {0,6.35}{
+  \begin{scope}[shift={(\offset,0)},x=1.04cm,y=1.04cm]
+    \draw[black!45,thin] (-2.28,-2.28) rectangle (2.28,2.28);
+    \foreach \k in {-2,...,2}{
+      \node[below] at (\k,-2.28) {$\k$};
+      \node[left] at (-2.28,\k) {$\k$};
+    }
+    \node at (2.53,-2.28) {$x$};
+    \node at (-2.55,2.47) {$y$};
+    \foreach \s in {-1,1}{
+      \fill (\s,0) circle (2.2pt);
+      \draw[fill=white,line width=.8pt] (0,\s) circle (2.2pt);
+    }
+    \draw[fill=white,line width=.7pt] (-.066,-.066) rectangle (.066,.066);
+  \end{scope}
+}
+\end{tikzpicture}
